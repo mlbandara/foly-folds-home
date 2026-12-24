@@ -234,6 +234,8 @@ const at=(r,c)=>{const i=Math.floor(r),j=Math.floor(c),f=r-i,g=c-j,m=k=>(Y[k]+Y[
 const poly=(col,...p)=>{cx.fillStyle=col;cx.beginPath();for(let i=0;i<p.length;i+=2)cx.lineTo(p[i],p[i+1]);cx.closePath();cx.fill()};
 const sprite=(x,y,s,f)=>{cx.save();cx.translate(x,y);cx.scale(s,s);f();cx.restore()};
 const shade=()=>{cx.fillStyle='#8a5a1240';cx.beginPath();cx.ellipse(3,27,25,7,0,0,7);cx.fill()};
+/* older phones (iPhone 6s and 7, Android browsers before 2022) have no roundRect, so round the corners by hand */
+if(!cx.roundRect)cx.roundRect=function(x,y,w,h,[a,b,c,d]){this.moveTo(x+a,y);this.arcTo(x+w,y,x+w,y+h,b);this.arcTo(x+w,y+h,x,y+h,c);this.arcTo(x,y+h,x,y,d);this.arcTo(x,y,x+w,y,a);this.closePath()};
 /* sprites are drawn in a box from -40 to 40 */
 function drawFox(){cx.scale(fox.face,1);
  poly('#c93a26',14,8,36,-6,32,18,16,28);poly('#fff',36,-6,32,18,27,3);
@@ -308,7 +310,7 @@ function speak(l){lang=l;document.documentElement.lang=l;document.querySelectorA
 $('lang').onclick=()=>{$('langs').innerHTML=Object.keys(TEXT).map(l=>`<button lang="${l}" class="${l===lang?'cur':''}">${TEXT[l].name}</button>`).join('');$('tongue').showModal()};
 $('langs').onclick=e=>{const b=e.target.closest('button');if(b){store.lang=b.lang;save();speak(b.lang);$('tongue').close()}};
 $('shut').onclick=()=>$('tongue').close();
-{const has=l=>Object.hasOwn(TEXT,l),asked=new URLSearchParams(location.search).get('lang');
+{const has=l=>Object.keys(TEXT).includes(l),asked=new URLSearchParams(location.search).get('lang');
  if(has(asked)){store.lang=asked;save();try{history.replaceState(null,'',location.pathname)}catch{}}
  speak(has(store.lang)?store.lang:(navigator.languages||[navigator.language||'en']).map(l=>l.slice(0,2).toLowerCase()).find(has)||'en')}
 $('pick').addEventListener('close',()=>{if(done&&!$('win').open)start(n)});
